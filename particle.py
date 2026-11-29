@@ -13,3 +13,26 @@ class Particle:
 
     def draw(self,window):
         pygame.draw.circle(window,self.colour, (self.x_pos, self.y_pos), self.radius)
+
+    def update(self):
+        self.x_pos += self.x_vel
+        self.y_pos += self.y_vel
+
+    def border_collisions(self):
+        # if the particle collides with a wall, its velocity in that direction is reversed
+        if self.x_pos - self.radius < 0:
+            self.x_pos = 0 + self.radius
+            self.x_vel = self.x_vel * -1
+        if self.x_pos + self.radius > WINDOW_WIDTH:
+            self.x_pos = WINDOW_WIDTH - self.radius
+            self.x_vel = self.x_vel * -1
+        if self.y_pos - self.radius < 0:
+            self.y_pos = 0 + self.radius
+            self.y_vel = self.y_vel * -1
+        if self.y_pos + self.radius > WINDOW_HEIGHT:
+            self.y_pos = WINDOW_HEIGHT - self.radius
+            self.y_vel = self.y_vel * -1
+
+    def update_all(self):
+        self.update()
+        self.border_collisions()
