@@ -14,7 +14,7 @@ class Particle:
         pygame.draw.circle(window,self.colour, (self.pos.x, self.pos.y), self.radius)
 
     def update(self):
-        self.pos = self.pos.add(self.vel)
+        self.pos = self.pos.add(self.vel.multiply(DELTA_TIME))
 
     def border_collisions(self):
         # if the particle collides with a wall, its velocity in that direction is reversed
@@ -35,7 +35,6 @@ class Particle:
         self.update()
         self.border_collisions()
 
-#detects if two particles are colliding
 def detect_collision(particle1: Particle, particle2: Particle):
     sum_radii = (particle1.radius + particle2.radius)**2
     distance_centers = particle1.pos.subtract(particle2.pos).magnitude()**2
@@ -44,6 +43,20 @@ def detect_collision(particle1: Particle, particle2: Particle):
         return True
     else: 
         return False
+
+def push_apart(particle1: Particle, particle2: Particle):
+    distance_vector = particle2.pos.subtract(particle1.pos)
+    distance = distance_vector.magnitude()
+    overlap = (particle1.radius + particle2.radius) - distance
+
+    mass_sum = particle1.mass + particle2.mass
+    particle1_ratio = particle2.mass / mass_sum
+    particle2_ratio = particle1.mass / mass_sum
+
+    if overlap > 0:
+        direction_unit_vector = distance_vector.normalize()
+        particle1.pos = particle1.pos.subtract(direction_unit_vector.multiply(overlap / particle1_ratio))
+        particle2.pos = particle2.pos.add(direction_unit_vector.multiply(overlap / particle2_ratio))
 
 def resolve_collision(particle1: Particle, particle2: Particle):
     distance_vector = particle2.pos.subtract(particle1.pos)
@@ -60,3 +73,11 @@ def resolve_collision(particle1: Particle, particle2: Particle):
     particle2.vel.y = particle2.vel.y - (2 * particle1.mass / mass_sum) * (dot / dist_sq) * distance_vector.y
 
     return Vector(particle1.vel.x, particle1.vel.y), Vector(particle2.vel.x, particle2.vel.y)
+
+def handle_collision(particle1: Particle, particle2: Particle):
+    if particle1 != particle2 and detect_collision(particle1, particle2):
+        push_apart(particle1, particle2)
+        return resolve_collision(particle1, particle2)
+    else:
+        return particle1.vel, particle2.vel
+        
