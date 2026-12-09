@@ -3,7 +3,7 @@ from config import *
 from vector import Vector
 
 class Particle:
-    def __init__(self, mass, vel: Vector, pos: Vector, radius, colour,):
+    def __init__(self, mass, vel: Vector, pos: Vector, radius, colour):
         self.mass = mass
         self.vel = vel
         self.pos = pos

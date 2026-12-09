@@ -2,6 +2,7 @@ import pygame
 from config import *
 from particle import *
 from sys import exit
+from grid import Spacial_Grid, Cell
 
 pygame.init()
 
@@ -12,6 +13,8 @@ clock = pygame.time.Clock()
 test_particle = Particle(1,Vector(1000,1000),Vector(WINDOW_WIDTH/2, WINDOW_HEIGHT/2), 25, 'white')
 test_particle2 = Particle(2,Vector(-400,-400),Vector(200, 200), 50, 'white')
 particles = [test_particle, test_particle2]
+
+grid = Spacial_Grid(WINDOW_WIDTH, WINDOW_HEIGHT, 100)
 
 def draw_all():
     window.fill('black')
@@ -27,10 +30,17 @@ while run:
             pygame.quit()
             exit()
 
+    grid.clear()
+    
     for particle in particles:
-        for particle2 in particles:
-            particle.vel, particle2.vel = handle_collision(particle, particle2)
+        grid.add_particle(particle)
+    for particle in particles:
+        nearby_particles = grid.get_nearby_particles(particle)
+        for other_particle in nearby_particles:
+            if particle != other_particle:
+                handle_collision(particle, other_particle)
 
+    for particle in particles:
         particle.update_all()
 
     draw_all()
