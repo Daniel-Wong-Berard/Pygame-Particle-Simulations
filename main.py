@@ -36,7 +36,7 @@ while run:
             exit()
 
     grid.clear()
-
+    hopper.clicked()
     for particle in particles:
         grid.add_particle(particle)
     for particle in particles:
